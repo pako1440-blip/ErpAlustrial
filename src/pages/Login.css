@@ -1,0 +1,217 @@
+/* ============================================
+   LOGIN PAGE STYLES - Industrial Theme
+   ============================================ */
+
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    /* Industrial Background */
+    background: url('https://images.unsplash.com/photo-1565008447742-97f6f38c985c?auto=format&fit=crop&q=80&w=2000') no-repeat center center;
+    background-size: cover;
+    font-family: 'Inter', system-ui, sans-serif;
+}
+
+/* Dark Overlay for the background image to make it moody like the reference */
+.login-page::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    /* Darken the image */
+    z-index: 0;
+}
+
+.login-content {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 400px;
+    padding: 20px;
+}
+
+/* LOGO STYLES */
+.login-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 40px;
+    /* Space between logo and card */
+}
+
+.brand-icon {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.icon-diamond {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #00b4db 0%, #0083b0 100%);
+    transform: rotate(45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 15px rgba(0, 180, 219, 0.5);
+}
+
+.icon-letter {
+    color: white;
+    font-weight: 800;
+    font-size: 24px;
+    transform: rotate(-45deg);
+    /* Counter rotate text */
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+}
+
+.text-primary {
+    color: #00b4db;
+    /* Light Blue */
+    font-weight: 800;
+    font-size: 24px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.text-secondary {
+    color: white;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* CARD STYLES */
+.login-card {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.65);
+    /* Semi-transparent dark bg */
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 16px;
+    padding: 40px 32px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    animation: fadeIn 0.8s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.login-title {
+    color: white;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 30px;
+    letter-spacing: 0.5px;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.input-group {
+    width: 100%;
+}
+
+.input {
+    width: 100%;
+    background: #f0f4f8;
+    /* Very light gray/white */
+    border: none;
+    border-radius: 8px;
+    /* Slightly more rounded */
+    padding: 12px 16px;
+    font-size: 14px;
+    color: #333;
+    transition: box-shadow 0.2s;
+    outline: none;
+}
+
+.input:focus {
+    box-shadow: 0 0 0 2px #00b4db;
+    background: white;
+}
+
+.input::placeholder {
+    color: #8898aa;
+}
+
+.login-error {
+    color: #ff6b6b;
+    font-size: 13px;
+    text-align: center;
+    background: rgba(255, 0, 0, 0.1);
+    padding: 8px;
+    border-radius: 4px;
+}
+
+.btn-login {
+    width: 100%;
+    background: white;
+    color: #1a1a1a;
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.2s;
+    margin-top: 10px;
+}
+
+.btn-login:hover {
+    background: #f0f0f0;
+    transform: translateY(-1px);
+}
+
+.btn-login:active {
+    transform: translateY(0);
+}
+
+.login-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 24px;
+    padding-top: 10px;
+}
+
+.footer-link {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 12px;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.footer-link:hover {
+    color: white;
+    text-decoration: underline;
+}
