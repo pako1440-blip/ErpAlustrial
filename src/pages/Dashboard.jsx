@@ -13,7 +13,10 @@ export default function Dashboard() {
         attendance,
         prospects,
         products,
-        purchaseOrders
+        purchaseOrders,
+        vendorBills,
+        clientInvoices,
+        vehicles
     } = useData();
 
     // Calculations
@@ -22,50 +25,28 @@ export default function Dashboard() {
     const lowStockItems = products.filter(p => p.quantity <= p.minStock).length;
     const activePurchases = purchaseOrders.filter(o => o.status !== 'Received').length;
 
-    // Estadísticas
-    const stats = [
-        {
-            label: 'Proyectos Activos',
-            value: projects.length,
-            icon: <Icons.Projects />,
-            color: 'primary'
-        },
-        {
-            label: 'Reportes Totales',
-            value: reports.length,
-            icon: <Icons.Reports />,
-            color: 'success'
-        },
-        {
-            label: 'Tareas Pendientes',
-            value: pendingTasks,
-            icon: <Icons.Tasks />,
-            color: 'warning'
-        },
-        {
-            label: 'Asistencia Hoy',
-            value: todayAttendance,
-            icon: <Icons.Attendance />,
-            color: 'primary'
-        },
-        {
-            label: 'Prospectos',
-            value: prospects.length,
-            icon: <Icons.Prospects />,
-            color: 'success'
-        },
-        {
-            label: 'Stock Bajo',
-            value: lowStockItems,
-            icon: <Icons.Inventory />,
-            color: lowStockItems > 0 ? 'warning' : 'success'
-        },
-        {
-            label: 'Compras Activas',
-            value: activePurchases,
-            icon: <Icons.Purchases />,
-            color: 'primary'
-        }
+    const activeVehicles = vehicles?.filter(v => v.status === 'active').length || 0;
+    const cxpTotal = vendorBills?.filter(b => b.status !== 'paid').reduce((s, b) => s + (parseFloat(b.total_amount) || 0), 0) || 0;
+    const cxcTotal = clientInvoices?.filter(i => i.status !== 'paid').reduce((s, i) => s + (parseFloat(i.total_amount) || 0), 0) || 0;
+
+    // Estadísticas Agrupadas
+    const operationalStats = [
+        { label: 'Proyectos Activos', value: projects.length, icon: <Icons.Projects />, color: 'primary' },
+        { label: 'Tareas Pendientes', value: pendingTasks, icon: <Icons.Tasks />, color: 'warning' },
+        { label: 'Reportes Totales', value: reports.length, icon: <Icons.Reports />, color: 'success' },
+        { label: 'Asistencia Hoy', value: todayAttendance, icon: <Icons.Attendance />, color: 'primary' },
+    ];
+
+    const financialStats = [
+        { label: 'Compras Activas', value: activePurchases, icon: <Icons.Purchases />, color: 'primary' },
+        { label: 'Cuentas por Pagar', value: `$${cxpTotal.toLocaleString()}`, icon: <Icons.AccountsPayable />, color: 'error' },
+        { label: 'Cuentas por Cobrar', value: `$${cxcTotal.toLocaleString()}`, icon: <Icons.AccountsReceivable />, color: 'success' },
+        { label: 'Prospectos', value: prospects.length, icon: <Icons.Prospects />, color: 'success' },
+    ];
+
+    const resourceStats = [
+        { label: 'Stock Bajo', value: lowStockItems, icon: <Icons.Inventory />, color: lowStockItems > 0 ? 'warning' : 'success' },
+        { label: 'Flotilla Activa', value: activeVehicles, icon: <Icons.Fleet />, color: 'primary' },
     ];
 
     // Reportes recientes
@@ -94,28 +75,58 @@ export default function Dashboard() {
                     <h1>¡Hola, {user?.name || 'Usuario'}! 👋</h1>
                     <p>Resumen general de operaciones</p>
                 </div>
-                <Link to="/new-report" className="btn btn-primary btn-lg">
-                    <Icons.Camera />
-                    Nuevo Reporte
-                </Link>
+
             </header>
 
             {/* Stats */}
             <section className="stats-grid">
-                {stats.map((stat, index) => (
-                    <div
-                        key={stat.label}
-                        className={`stat-card stat-${stat.color}`}
-                        style={{ animationDelay: `${index * 0.1}s` }}
-                    >
-                        <div className="stat-icon">{stat.icon}</div>
-                        <div className="stat-content">
-                            <span className="stat-value">{stat.value}</span>
-                            <span className="stat-label">{stat.label}</span>
+                {/* Operaciones */}
+                <h2 className="text-lg font-bold mb-4 mt-2 text-gray-700">Operaciones</h2>
+                <div className="stats-grid mb-8">
+                    {operationalStats.map((stat, index) => (
+                        <div key={index} className={`stat-card border-l-4 border-${stat.color}-500`}>
+                            <div className={`stat-icon text-${stat.color}-600 bg-${stat.color}-50`}>
+                                {stat.icon}
+                            </div>
+                            <div className="stat-info">
+                                <h3>{stat.value}</h3>
+                                <p>{stat.label}</p>
+                            </div>
                         </div>
-                    </div>
-                ))}
-            </section>
+                    ))}
+                </div>
+
+                {/* Finanzas */}
+                <h2 className="text-lg font-bold mb-4 text-gray-700">Finanzas y Comercial</h2>
+                <div className="stats-grid mb-8">
+                    {financialStats.map((stat, index) => (
+                        <div key={index} className={`stat-card border-l-4 border-${stat.color}-500`}>
+                            <div className={`stat-icon text-${stat.color}-600 bg-${stat.color}-50`}>
+                                {stat.icon}
+                            </div>
+                            <div className="stat-info">
+                                <h3>{stat.value}</h3>
+                                <p>{stat.label}</p>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+
+                {/* Recursos */}
+                <h2 className="text-lg font-bold mb-4 text-gray-700">Recursos e Inventario</h2>
+                <div className="stats-grid mb-8">
+                    {resourceStats.map((stat, index) => (
+                        <div key={index} className={`stat-card border-l-4 border-${stat.color}-500`}>
+                            <div className={`stat-icon text-${stat.color}-600 bg-${stat.color}-50`}>
+                                {stat.icon}
+                            </div>
+                            <div className="stat-info">
+                                <h3>{stat.value}</h3>
+                                <p>{stat.label}</p>
+                            </div>
+                        </div>
+                    ))}
+                </div></section>
 
             {/* Quick Actions */}
             <section className="quick-actions">

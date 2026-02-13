@@ -75,9 +75,9 @@ export default function TaskAction() {
                 }
                 addTask({
                     project_id: projectId,
-                    assigned_to: assignedTo,
-                    start_date: startDate,
-                    end_date: endDate,
+                    assigned_to: assignedTo || null,
+                    start_date: startDate || null,
+                    end_date: endDate || null,
                     title: title.trim(),
                     description: description.trim(),
                     before_photo: photo

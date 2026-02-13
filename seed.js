@@ -1,5 +1,5 @@
 import { supabase } from './src/supabase/client.js';
-import { mockProjects, mockReports, mockPhotos, mockTasks, mockAttendance, mockProspects, mockProducts, mockPurchaseOrders } from './src/data/mockData.js';
+import { mockProjects, mockReports, mockPhotos, mockTasks, mockAttendance, mockProspects, mockProducts, mockPurchaseOrders, mockClientInvoices, mockReceivedPayments } from './src/data/mockData.js';
 
 async function seedData() {
     console.log('Starting seed...');
@@ -115,6 +115,73 @@ async function seedData() {
             survey_date: c.survey_date,
             survey_report_url: c.survey_report_url
         }]);
+
+        // Update new columns for AR
+        if (c.id === '1') {
+            await supabase.from('clients').update({ credit_limit: 1000000, sales_blocked: false }).eq('company_name', c.companyName);
+        }
+    }
+
+    // Refresh clients to get IDs mapping if needed, or just query by company name for relations
+    const { data: clientsData } = await supabase.from('clients').select('id, company_name');
+    const clientMapping = {}; // companyName -> UUID
+    clientsData?.forEach(c => clientMapping[c.company_name] = c.id);
+
+    // 8. Client Invoices (AR)
+    console.log('Seeding Client Invoices...');
+    const invoiceMapping = {}; // oldID -> newUUID
+    for (const inv of mockClientInvoices) {
+        // Find client UUID
+        const mockClient = mockProspects.find(p => p.id === inv.client_id);
+        const clientUUID = mockClient ? clientMapping[mockClient.companyName] : null;
+
+        if (clientUUID) {
+            const { data, error } = await supabase.from('client_invoices').insert([{
+                client_id: clientUUID,
+                project_id: projectMapping[inv.project_id], // Map project ID
+                issue_date: inv.issue_date,
+                due_date: inv.due_date,
+                total_amount: inv.total_amount,
+                pending_balance: inv.pending_balance,
+                status: inv.status
+            }]).select().single();
+
+            if (data) invoiceMapping[inv.id] = data.id;
+            if (error) console.error('Error seeding invoice:', error.message);
+        }
+    }
+
+    // 9. Received Payments (AR)
+    console.log('Seeding Received Payments...');
+    for (const pay of mockReceivedPayments) {
+        const mockClient = mockProspects.find(p => p.id === pay.client_id);
+        const clientUUID = mockClient ? clientMapping[mockClient.companyName] : null;
+
+        if (clientUUID) {
+            const { data: payData, error } = await supabase.from('received_payments').insert([{
+                client_id: clientUUID,
+                project_id: projectMapping[pay.project_id],
+                amount: pay.amount,
+                payment_date: pay.payment_date,
+                reference_number: pay.reference_number
+            }]).select().single();
+
+            if (error) console.error('Error seeding payment:', error.message);
+
+            // Reconciliations
+            if (payData && pay.reconciliations) {
+                for (const rec of pay.reconciliations) {
+                    const invoiceUUID = invoiceMapping[rec.invoice_id];
+                    if (invoiceUUID) {
+                        await supabase.from('payment_reconciliations').insert([{
+                            payment_id: payData.id,
+                            invoice_id: invoiceUUID,
+                            amount_applied: rec.amount_applied
+                        }]);
+                    }
+                }
+            }
+        }
     }
 
     // 6. Products

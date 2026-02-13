@@ -1,0 +1,49 @@
+/* Fleet-specific styles */
+
+/* Ensure the fleet page content inherits the padding from the layout/standard classes */
+.fleet-page {
+    /* No special styles needed if using standard layout classes */
+}
+
+/* KPI Cards overrides if needed, but standard card is used */
+.kpi-value {
+    font-size: 3rem;
+    font-weight: 700;
+    margin-top: 0.5rem;
+}
+
+/* Dashboard Grid Layout Override if standard grid classes aren't enough */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--space-lg);
+    margin-bottom: var(--space-xl);
+}
+
+/* Alerts List */
+.alert-item {
+    padding: var(--space-md);
+    background: var(--warning-50);
+    border-left: 4px solid var(--warning-500);
+    color: var(--warning-500);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+}
+
+/* Status colors override/helpers if needed */
+.text-success-600 {
+    color: var(--success-600);
+}
+
+.text-error-600 {
+    color: var(--error-600);
+}
+
+.text-primary-600 {
+    color: var(--primary-600);
+}
+
+/* Table Badge overrides - ensure they look good */
+.badge {
+    text-transform: capitalize;
+}

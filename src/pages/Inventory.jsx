@@ -1,11 +1,16 @@
 import { useState } from 'react';
 import { useData } from '../context/DataContext';
 import './Inventory.css';
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 export default function Inventory() {
-    const { products, addProduct, updateProduct, deleteProduct } = useData();
+    const { products, projects, addProduct, updateProduct, deleteProduct } = useData();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingId, setEditingId] = useState(null);
+    const [viewMode, setViewMode] = useState('master'); // 'master' or 'project'
+    const [selectedProject, setSelectedProject] = useState('');
+
     const [formData, setFormData] = useState({
         name: '',
         sku: '',
@@ -41,10 +46,19 @@ export default function Inventory() {
 
     const handleSubmit = (e) => {
         e.preventDefault();
+        const productData = {
+            ...formData,
+            project_id: viewMode === 'project' ? selectedProject : null
+        };
+
         if (editingId) {
-            updateProduct(editingId, formData);
+            updateProduct(editingId, productData);
         } else {
-            addProduct(formData);
+            if (viewMode === 'project' && !selectedProject) {
+                alert('Selecciona un proyecto para agregar productos al inventario.');
+                return;
+            }
+            addProduct(productData);
         }
         setIsModalOpen(false);
         resetForm();
@@ -62,6 +76,73 @@ export default function Inventory() {
         return 'stock-ok';
     };
 
+    const filteredProducts = products.filter(p => {
+        if (viewMode === 'master') {
+            return !p.project_id;
+        } else {
+            return p.project_id === selectedProject;
+        }
+    });
+
+    const generatePDF = () => {
+        try {
+            const doc = new jsPDF();
+
+            let title = "Inventario General";
+            if (viewMode === 'project') {
+                const project = projects.find(p => p.id === selectedProject);
+                title = project ? `Inventario: ${project.name}` : "Inventario de Proyecto";
+            }
+
+            doc.setFontSize(18);
+            doc.text(title, 14, 22);
+
+            doc.setFontSize(11);
+            doc.text(`Fecha: ${new Date().toLocaleDateString()}`, 14, 30);
+
+            const tableColumn = ["Producto", "SKU", "Categoría", "Existencia", "Unidad", "Precio Est.", "Total", "Estado"];
+            const tableRows = [];
+
+            let totalInventoryValue = 0;
+
+            filteredProducts.forEach(product => {
+                const status = product.quantity <= product.minStock ? "Bajo Stock" : "Disponible";
+                const totalValue = product.quantity * (product.price || 0);
+                totalInventoryValue += totalValue;
+
+                const productData = [
+                    product.name,
+                    product.sku || '-',
+                    product.category || '-',
+                    product.quantity,
+                    product.unit || '-',
+                    `$${(product.price || 0).toLocaleString()}`,
+                    `$${totalValue.toLocaleString()}`,
+                    status
+                ];
+                tableRows.push(productData);
+            });
+
+            autoTable(doc, {
+                head: [tableColumn],
+                body: tableRows,
+                startY: 40,
+                styles: { fontSize: 9 },
+                headStyles: { fillColor: [79, 70, 229] }
+            });
+
+            // Add Total Value Summary
+            const finalY = doc.lastAutoTable.finalY + 10;
+            doc.setFontSize(12);
+            doc.text(`Valor Total del Inventario: $${totalInventoryValue.toLocaleString()}`, 14, finalY);
+
+            doc.save(`Inventario_${viewMode === 'master' ? 'General' : 'Proyecto'}_${new Date().toISOString().split('T')[0]}.pdf`);
+        } catch (error) {
+            console.error("Error generating PDF:", error);
+            alert("Error al generar el reporte PDF. Por favor verifica los datos e intenta de nuevo.");
+        }
+    };
+
     return (
         <div className="inventory-page page-enter">
             <div className="inventory-header">
@@ -69,9 +150,56 @@ export default function Inventory() {
                     <h1>Inventario</h1>
                     <p>Gestión de productos y control de stock</p>
                 </div>
-                <button className="btn btn-primary" onClick={() => handleOpenModal()}>
-                    + Nuevo Producto
-                </button>
+                <div className="inventory-controls">
+                    <select
+                        className="input"
+                        value={viewMode}
+                        onChange={(e) => {
+                            setViewMode(e.target.value);
+                            if (e.target.value === 'master') setSelectedProject('');
+                        }}
+                        style={{ width: 'auto' }}
+                    >
+                        <option value="master">Inventario Maestro (General)</option>
+                        <option value="project">Inventario por Proyecto</option>
+                    </select>
+
+                    {viewMode === 'project' && (
+                        <select
+                            className="input"
+                            value={selectedProject}
+                            onChange={(e) => setSelectedProject(e.target.value)}
+                            style={{ width: 'auto' }}
+                        >
+                            <option value="">-- Seleccionar Proyecto --</option>
+                            {projects.map(p => (
+                                <option key={p.id} value={p.id}>{p.name}</option>
+                            ))}
+                        </select>
+                    )}
+
+                    <button
+                        className="btn btn-secondary"
+                        onClick={generatePDF}
+                        disabled={viewMode === 'project' && !selectedProject}
+                        title="Descargar Reporte PDF"
+                    >
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginRight: '0.5rem' }}>
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                        Descargar
+                    </button>
+
+                    <button
+                        className="btn btn-primary"
+                        onClick={() => handleOpenModal()}
+                        disabled={viewMode === 'project' && !selectedProject}
+                    >
+                        + Nuevo Producto
+                    </button>
+                </div>
             </div>
 
             <div className="inventory-table-container">
@@ -88,7 +216,7 @@ export default function Inventory() {
                         </tr>
                     </thead>
                     <tbody>
-                        {products.map(product => (
+                        {filteredProducts.map(product => (
                             <tr key={product.id}>
                                 <td style={{ fontWeight: 500 }}>{product.name}</td>
                                 <td style={{ fontFamily: 'monospace', color: '#6b7280' }}>{product.sku}</td>

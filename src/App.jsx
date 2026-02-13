@@ -18,6 +18,21 @@ import AttendanceAction from './pages/AttendanceAction';
 import Prospects from './pages/Prospects';
 import Inventory from './pages/Inventory';
 import Purchases from './pages/Purchases';
+import Quotes from './pages/Quotes';
+import QuoteBuilder from './pages/QuoteBuilder';
+import Requisitions from './pages/Requisitions';
+import RequisitionForm from './pages/RequisitionForm';
+import Elearning from './pages/Elearning';
+import CourseViewer from './pages/CourseViewer';
+import Fleet from './pages/Fleet';
+import AccountsReceivable from './pages/AccountsReceivable';
+
+import AccountsPayable from './pages/AccountsPayable';
+import HelpDesk from './pages/HelpDesk';
+import Chat from './pages/Chat';
+import ATS from './pages/ATS';
+import HR from './pages/HR';
+import ExecutiveReports from './pages/ExecutiveReports';
 
 // Components
 import Layout from './components/Layout';
@@ -91,6 +106,46 @@ function AppRoutes() {
                 element={
                     <ProtectedRoute>
                         <Dashboard />
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/executive-reports"
+                element={
+                    <ProtectedRoute>
+                        <ExecutiveReports />
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/help-desk"
+                element={
+                    <ProtectedRoute>
+                        <HelpDesk />
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/chat"
+                element={
+                    <ProtectedRoute>
+                        <Chat />
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/ats"
+                element={
+                    <ProtectedRoute>
+                        <ATS />
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/hr"
+                element={
+                    <ProtectedRoute>
+                        <HR />
                     </ProtectedRoute>
                 }
             />
@@ -198,6 +253,88 @@ function AppRoutes() {
                     </ProtectedRoute>
                 }
             />
+
+            {/* Quotes Routes */}
+            <Route
+                path="/quotes"
+                element={
+                    <ProtectedRoute>
+                        <Quotes />
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/quotes/new"
+                element={
+                    <ProtectedRoute>
+                        <QuoteBuilder />
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/quotes/:id"
+                element={
+                    <ProtectedRoute>
+                        <QuoteBuilder />
+                    </ProtectedRoute>
+                }
+            />
+
+            {/* Requisitions Routes */}
+            <Route
+                path="/requisitions"
+                element={
+                    <ProtectedRoute>
+                        <Requisitions />
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/requisitions/new"
+                element={
+                    <ProtectedRoute>
+                        <RequisitionForm />
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/requisitions/:id"
+                element={
+                    <ProtectedRoute>
+                        <RequisitionForm />
+                    </ProtectedRoute>
+                }
+            />
+
+            {/* E-learning Routes */}
+            <Route
+                path="/elearning"
+                element={
+                    <ProtectedRoute>
+                        <Elearning />
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/elearning/course/:id"
+                element={
+                    <ProtectedRoute>
+                        <CourseViewer />
+                    </ProtectedRoute>
+                }
+            />
+
+            {/* Fleet Routes */}
+            <Route
+                path="/fleet"
+                element={
+                    <ProtectedRoute>
+                        <Fleet />
+                    </ProtectedRoute>
+                }
+            />
+            <Route path="/accounts-receivable" element={<ProtectedRoute><AccountsReceivable /></ProtectedRoute>} />
+            <Route path="/accounts-payable" element={<ProtectedRoute><AccountsPayable /></ProtectedRoute>} />
 
             {/* Catch all - redirect to dashboard */}
             <Route path="*" element={<Navigate to="/" replace />} />

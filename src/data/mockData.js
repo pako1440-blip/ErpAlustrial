@@ -310,3 +310,51 @@ export const mockPurchaseOrders = [
     }
 ];
 
+export const mockClientInvoices = [
+    {
+        id: '1',
+        client_id: '1', // Constructora del Norte
+        project_id: '1',
+        issue_date: '2026-01-15',
+        due_date: '2026-02-15',
+        total_amount: 150000.00,
+        pending_balance: 100000.00,
+        status: 'vigente'
+    },
+    {
+        id: '2',
+        client_id: '2', // Grupo Inmobiliario Vertical
+        project_id: '2', // Plaza Norte (if exists in projects mock)
+        issue_date: '2026-01-20',
+        due_date: '2026-02-20',
+        total_amount: 500000.00,
+        pending_balance: 500000.00,
+        status: 'vigente'
+    },
+    {
+        id: '3',
+        client_id: '1',
+        project_id: '1',
+        issue_date: '2025-12-01',
+        due_date: '2025-12-31',
+        total_amount: 75000.00,
+        pending_balance: 75000.00,
+        status: 'vencida'
+    }
+];
+
+export const mockReceivedPayments = [
+    {
+        id: '1',
+        client_id: '1',
+        project_id: '1',
+        amount: 50000.00,
+        payment_date: '2026-01-25',
+        reference_number: 'SPEI-987654321',
+        proof_pdf_url: null,
+        reconciliations: [
+            { invoice_id: '1', amount_applied: 50000.00 }
+        ]
+    }
+];
+

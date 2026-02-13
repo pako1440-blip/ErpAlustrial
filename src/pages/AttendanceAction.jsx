@@ -3,11 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 
 export default function AttendanceAction() {
-    const { users, attendance, registerCheckIn, registerCheckOut } = useData();
+    const { users, projects, attendance, registerCheckIn, registerCheckOut } = useData();
     const navigate = useNavigate();
 
     // State
     const [selectedUser, setSelectedUser] = useState('');
+    const [selectedProject, setSelectedProject] = useState('');
     const [actionType, setActionType] = useState('check-in'); // check-in, check-out
     const [notes, setNotes] = useState('');
     const [currentTime, setCurrentTime] = useState(new Date());
@@ -24,10 +25,15 @@ export default function AttendanceAction() {
             return;
         }
 
+        if (actionType === 'check-in' && !selectedProject) {
+            alert('Selecciona un proyecto');
+            return;
+        }
+
         const timeISO = currentTime.toISOString();
 
         if (actionType === 'check-in') {
-            registerCheckIn(selectedUser, timeISO, notes);
+            registerCheckIn(selectedUser, timeISO, notes, selectedProject);
         } else {
             registerCheckOut(selectedUser, timeISO);
         }
@@ -110,16 +116,32 @@ export default function AttendanceAction() {
                 </div>
 
                 {actionType === 'check-in' && (
-                    <div className="input-group">
-                        <label className="input-label">Notas / Observaciones</label>
-                        <textarea
-                            className="input"
-                            rows={2}
-                            value={notes}
-                            onChange={e => setNotes(e.target.value)}
-                            placeholder="Ej: Retardo por tráfico..."
-                        />
-                    </div>
+                    <>
+                        <div className="input-group" style={{ marginBottom: 24 }}>
+                            <label className="input-label">Proyecto Asignado</label>
+                            <select
+                                className="input"
+                                value={selectedProject}
+                                onChange={e => setSelectedProject(e.target.value)}
+                            >
+                                <option value="">Selecciona un proyecto...</option>
+                                {projects.map(p => (
+                                    <option key={p.id} value={p.id}>{p.name}</option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className="input-group">
+                            <label className="input-label">Notas / Observaciones</label>
+                            <textarea
+                                className="input"
+                                rows={2}
+                                value={notes}
+                                onChange={e => setNotes(e.target.value)}
+                                placeholder="Ej: Retardo por tráfico..."
+                            />
+                        </div>
+                    </>
                 )}
 
                 <div className="form-actions" style={{ marginTop: 32, display: 'flex', gap: 12 }}>

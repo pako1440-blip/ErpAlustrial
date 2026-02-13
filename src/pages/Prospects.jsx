@@ -3,9 +3,10 @@ import { useData } from '../context/DataContext';
 import './Prospects.css';
 
 export default function Prospects() {
-    const { prospects, addProspect, updateProspect, deleteProspect, scheduleSurvey, uploadSurveyReport } = useData();
+    const { prospects, addProspect, updateProspect, deleteProspect, scheduleSurvey, addProspectFile } = useData();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isSurveyModalOpen, setIsSurveyModalOpen] = useState(false);
+    const [isFilesModalOpen, setIsFilesModalOpen] = useState(false); // New modal state
     const [currentProspect, setCurrentProspect] = useState(null);
     const [surveyDate, setSurveyDate] = useState('');
     const [editingId, setEditingId] = useState(null);
@@ -13,23 +14,29 @@ export default function Prospects() {
     // Form Status
     const [formData, setFormData] = useState({
         companyName: '',
+        projectName: '',
         address: '',
         phone: '',
         contactName: '',
         contactEmail: '',
         contactCell: '',
-        status: 'New'
+        status: 'Prospección Teléfono',
+        priority: 'Media',
+        notes: ''
     });
 
     const resetForm = () => {
         setFormData({
             companyName: '',
+            projectName: '',
             address: '',
             phone: '',
             contactName: '',
             contactEmail: '',
             contactCell: '',
-            status: 'New'
+            status: 'Prospección Teléfono',
+            priority: 'Media',
+            notes: ''
         });
         setEditingId(null);
     };
@@ -68,20 +75,24 @@ export default function Prospects() {
     };
 
     const getStatusLabel = (status) => {
+        // Return existing labels if they match new options, or just return status
+        // The new options are self-explanatory so we can just return the status usually
+        // But for backward compatibility with old 'New', we map them
         switch (status) {
-            case 'New': return 'Nuevo';
-            case 'Contacted': return 'Contactado';
-            case 'Meeting Scheduled': return 'Cita Agendada';
-            case 'Proposal Sent': return 'Propuesta Enviada';
-            case 'Closed': return 'Cerrado';
+            case 'New': return 'Nuevo'; // Legacy
+            case 'Contacted': return 'Contactado'; // Legacy
+            case 'Prospección Teléfono': return 'Prospección Teléfono';
+            case 'Email': return 'Email';
+            case 'Visita': return 'Visita';
+            case 'Recomendación': return 'Recomendación';
             default: return status;
         }
     };
 
     const getStatusClass = (status) => {
-        if (status === 'New') return 'status-new';
-        if (status === 'Contacted') return 'status-contacted';
-        if (status === 'Meeting Scheduled') return 'status-meeting';
+        if (status === 'New' || status === 'Prospección Teléfono') return 'status-new';
+        if (status === 'Contacted' || status === 'Email') return 'status-contacted';
+        if (status === 'Meeting Scheduled' || status === 'Visita') return 'status-meeting';
         return '';
     };
 
@@ -101,10 +112,23 @@ export default function Prospects() {
         }
     };
 
-    const handleFileUpload = (e, prospectId) => {
+    const handleAddInfoClick = (prospect) => {
+        setCurrentProspect(prospect);
+        setIsFilesModalOpen(true);
+    };
+
+    const handleFileSelect = async (e, type) => {
         const file = e.target.files[0];
-        if (file) {
-            uploadSurveyReport(prospectId, file);
+        if (file && currentProspect) {
+            try {
+                await addProspectFile(currentProspect.id, type, file);
+                alert(`Archivo (${type}) subido correctamente.`);
+                // Keep modal open or close? User might want to upload multiple.
+                // Let's keep open but maybe refresh UI if needed.
+            } catch (error) {
+                console.error(error);
+                alert('Error al subir archivo');
+            }
         }
     };
 
@@ -160,6 +184,7 @@ export default function Prospects() {
                         </div>
 
                         <h3 className="prospect-company">{prospect.companyName}</h3>
+                        {prospect.projectName && <div className="text-sm font-medium text-gray-500 mb-2">{prospect.projectName}</div>}
 
                         <div className="prospect-address">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -169,9 +194,16 @@ export default function Prospects() {
                             {prospect.address}
                         </div>
 
-                        <div className="status-badge-container" style={{ marginBottom: '1rem' }}>
+                        <div className="status-badge-container" style={{ marginBottom: '1rem', display: 'flex', gap: '0.5rem' }}>
                             <span className={`status-badge ${getStatusClass(prospect.status)}`}>
                                 {getStatusLabel(prospect.status)}
+                            </span>
+                            <span className={`status-badge priority-${(prospect.priority || 'Media').toLowerCase()}`} style={{
+                                backgroundColor: prospect.priority === 'Alta' ? '#ffebee' : prospect.priority === 'Baja' ? '#f1f8e9' : '#fff3e0',
+                                color: prospect.priority === 'Alta' ? '#c62828' : prospect.priority === 'Baja' ? '#33691e' : '#e65100',
+                                border: `1px solid ${prospect.priority === 'Alta' ? '#ef9a9a' : prospect.priority === 'Baja' ? '#aed581' : '#ffcc80'}`
+                            }}>
+                                {prospect.priority || 'Media'}
                             </span>
                         </div>
 
@@ -202,6 +234,19 @@ export default function Prospects() {
                                 </svg>
                                 <span>{prospect.contactCell || prospect.phone}</span>
                             </div>
+
+                            {prospect.notes && (
+                                <div className="detail-item notes-section" style={{ marginTop: '0.5rem', borderTop: '1px solid #eee', paddingTop: '0.5rem' }}>
+                                    <svg className="detail-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                        <polyline points="14 2 14 8 20 8"></polyline>
+                                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                                        <polyline points="10 9 9 9 8 9"></polyline>
+                                    </svg>
+                                    <span className="text-sm text-gray-600 italic">{prospect.notes}</span>
+                                </div>
+                            )}
                         </div>
 
                         <div className="prospect-footer">
@@ -236,27 +281,13 @@ export default function Prospects() {
                                     </button>
                                 )}
 
-                                {prospect.survey_date && !prospect.survey_report_url && (
-                                    <label className="btn btn-sm btn-outline btn-upload">
-                                        Subir Reporte
-                                        <input
-                                            type="file"
-                                            accept=".pdf"
-                                            style={{ display: 'none' }}
-                                            onChange={(e) => handleFileUpload(e, prospect.id)}
-                                        />
-                                    </label>
-                                )}
-
-                                {prospect.survey_report_url && (
-                                    <a
-                                        href={prospect.survey_report_url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="btn btn-sm btn-success"
+                                {prospect.survey_date && (
+                                    <button
+                                        className="btn btn-sm btn-outline btn-upload"
+                                        onClick={() => handleAddInfoClick(prospect)}
                                     >
-                                        Ver Reporte PDF
-                                    </a>
+                                        Agregar Información del Cliente
+                                    </button>
                                 )}
 
                                 <button
@@ -315,6 +346,16 @@ export default function Prospects() {
                                         />
                                     </div>
                                     <div className="input-group">
+                                        <label className="input-label">Nombre del Proyecto</label>
+                                        <input
+                                            type="text"
+                                            className="input"
+                                            value={formData.projectName}
+                                            onChange={e => setFormData({ ...formData, projectName: e.target.value })}
+                                            placeholder="Ej. Torre A, Remodelación..."
+                                        />
+                                    </div>
+                                    <div className="input-group">
                                         <label className="input-label">Dirección</label>
                                         <input
                                             type="text"
@@ -360,18 +401,39 @@ export default function Prospects() {
                                         />
                                     </div>
                                     <div className="input-group">
+                                        <label className="input-label">Periodidad</label>
+                                        <select
+                                            className="input"
+                                            value={formData.priority}
+                                            onChange={e => setFormData({ ...formData, priority: e.target.value })}
+                                        >
+                                            <option value="Baja">Baja</option>
+                                            <option value="Media">Media</option>
+                                            <option value="Alta">Alta</option>
+                                        </select>
+                                    </div>
+                                    <div className="input-group">
                                         <label className="input-label">Estatus</label>
                                         <select
                                             className="input"
                                             value={formData.status}
                                             onChange={e => setFormData({ ...formData, status: e.target.value })}
                                         >
-                                            <option value="New">Nuevo</option>
-                                            <option value="Contacted">Contactado</option>
-                                            <option value="Meeting Scheduled">Cita Agendada</option>
-                                            <option value="Proposal Sent">Propuesta Enviada</option>
-                                            <option value="Closed">Cerrado</option>
+                                            <option value="Prospección Teléfono">Prospección Teléfono</option>
+                                            <option value="Email">Email</option>
+                                            <option value="Visita">Visita</option>
+                                            <option value="Recomendación">Recomendación</option>
                                         </select>
+                                    </div>
+                                    <div className="input-group full-width">
+                                        <label className="input-label">Notas</label>
+                                        <textarea
+                                            className="input"
+                                            rows="3"
+                                            value={formData.notes}
+                                            onChange={e => setFormData({ ...formData, notes: e.target.value })}
+                                            placeholder="Detalles adicionales..."
+                                        ></textarea>
                                     </div>
                                 </div>
                             </div>
@@ -380,6 +442,59 @@ export default function Prospects() {
                                 <button type="submit" className="btn btn-primary">{editingId ? 'Guardar Cambios' : 'Crear Prospecto'}</button>
                             </div>
                         </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Modal para Archivos (Planos, Documentos, etc.) */}
+            {isFilesModalOpen && (
+                <div className="modal-overlay" onClick={() => setIsFilesModalOpen(false)}>
+                    <div className="modal-content" onClick={e => e.stopPropagation()}>
+                        <div className="modal-header">
+                            <h2 className="modal-title">Información del Cliente</h2>
+                            <button className="btn btn-icon btn-ghost" onClick={() => setIsFilesModalOpen(false)}>×</button>
+                        </div>
+                        <div className="modal-body">
+                            <p className="text-gray-500 mb-4">Seleccione el tipo de archivo que desea adjuntar al expediente de {currentProspect?.companyName}.</p>
+
+                            <div className="grid grid-cols-1 gap-4">
+                                <label className="btn btn-outline flex justify-between items-center p-4 h-auto">
+                                    <div className="flex items-center gap-3">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+                                        <div className="text-left">
+                                            <div className="font-bold">Subir Plano</div>
+                                            <div className="text-xs font-normal">Arquitectónicos, Estructurales...</div>
+                                        </div>
+                                    </div>
+                                    <input type="file" style={{ display: 'none' }} onChange={(e) => handleFileSelect(e, 'plano')} />
+                                </label>
+
+                                <label className="btn btn-outline flex justify-between items-center p-4 h-auto">
+                                    <div className="flex items-center gap-3">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                                        <div className="text-left">
+                                            <div className="font-bold">Subir Documento</div>
+                                            <div className="text-xs font-normal">Contratos, Identificaciones...</div>
+                                        </div>
+                                    </div>
+                                    <input type="file" style={{ display: 'none' }} onChange={(e) => handleFileSelect(e, 'documento')} />
+                                </label>
+
+                                <label className="btn btn-outline flex justify-between items-center p-4 h-auto">
+                                    <div className="flex items-center gap-3">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+                                        <div className="text-left">
+                                            <div className="font-bold">Agregar Archivos</div>
+                                            <div className="text-xs font-normal">Fotos u otros adjuntos generales</div>
+                                        </div>
+                                    </div>
+                                    <input type="file" multiple style={{ display: 'none' }} onChange={(e) => handleFileSelect(e, 'archivo')} />
+                                </label>
+                            </div>
+                        </div>
+                        <div className="modal-footer">
+                            <button className="btn btn-primary w-full" onClick={() => setIsFilesModalOpen(false)}>Cerrar</button>
+                        </div>
                     </div>
                 </div>
             )}

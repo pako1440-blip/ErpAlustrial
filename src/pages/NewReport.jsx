@@ -53,29 +53,31 @@ export default function NewReport() {
 
         try {
             // Crear reporte
-            const newReport = addReport({
+            const newReport = await addReport({
                 title: title.trim(),
                 project_id: selectedProject,
                 reporter_name: reporterName.trim(),
                 quote_number: quoteNumber.trim(),
-                progress: parseFloat(progress),
+                progress: parseFloat(progress) || 0,
                 discipline: discipline.trim()
             });
 
             // Agregar fotos al reporte
-            for (const photo of photos) {
+            const photoPromises = photos.map(photo =>
                 addPhoto({
                     report_id: newReport.id,
                     image_url: photo.image_url,
                     comment: photo.comment,
                     captured_at: photo.captured_at
-                });
-            }
+                })
+            );
+
+            await Promise.all(photoPromises);
 
             navigate(`/reports/${newReport.id}`);
         } catch (error) {
             console.error('Error al guardar:', error);
-            alert('Error al guardar el reporte');
+            alert('Error al guardar el reporte: ' + (error.message || JSON.stringify(error)));
         } finally {
             setSaving(false);
         }
